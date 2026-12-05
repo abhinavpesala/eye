@@ -1,21 +1,24 @@
-import os
+
 # ============================================================
 # app.py
-# EYE IMAGE ANALYSIS - GRADIO APPLICATION
+# AI EYE IMAGE ANALYSIS
+# GRADIO WEB APPLICATION
 # ============================================================
 
+import os
 import gradio as gr
 
 from inference import run_inference
 
 
-# ------------------------------------------------------------
-# APPLICATION FUNCTION
-# ------------------------------------------------------------
+# ============================================================
+# 1. IMAGE ANALYSIS FUNCTION
+# ============================================================
 
 def analyze_image(user_image):
 
     if user_image is None:
+
         return (
             None,
             None,
@@ -25,61 +28,125 @@ def analyze_image(user_image):
 
     try:
 
+        # Run image preprocessing and checkpoint download.
         result = run_inference(user_image)
 
-        # Original uploaded image.
-        original = result["original_image"]
+        # ----------------------------------------------------
+        # ORIGINAL AND PROCESSED IMAGES
+        # ----------------------------------------------------
 
-        # Detected and standardized eye image.
-        processed = result["processed_image"]
+        original_image = result["original_image"]
 
-        # Structured quality information.
+        processed_image = result["processed_image"]
+
+        # ----------------------------------------------------
+        # STRUCTURED ANALYSIS REPORT
+        # ----------------------------------------------------
+
         report = {
             "Eye region detected": result["eye_detected"],
-            "Crop status": result["crop_status"],
+
+            "Eye detection status": result["crop_status"],
+
+            "Detected eye coordinates": result.get(
+                "eye_boxes", []
+            ),
+
             "Image quality": result["quality"],
+
+            "Checkpoint downloaded": bool(
+                result.get("checkpoint_path")
+            ),
+
             "Prediction status": result["prediction_status"],
+
             "Clinical diopter estimate": None
         }
 
+        # ----------------------------------------------------
+        # PROCESSING STATUS
+        # ----------------------------------------------------
+
         status = """
-### Image preprocessing completed
+## Image processing completed
 
-Your photograph was successfully processed.
+Your photograph has passed the current image preprocessing
+and quality checks.
 
-**Current status:** The trained model inference
-has not yet been connected.
+### Processing information
 
-**Clinical astigmatism result:** Not available.
-A clinically calibrated model is required to
-estimate astigmatism in diopters.
+- Eye region detection: Completed
+- Image standardization: Completed
+- Image quality assessment: Completed
+- Hugging Face checkpoint download: Completed
+
+### Model prediction
+
+The trained neural network inference is not yet connected.
+
+### Clinical result
+
+Clinical astigmatism measurement in cylinder power,
+axis or diopters is not currently available.
+
+**Note:** This application currently performs image
+preprocessing and morphology research, not a clinically
+validated astigmatism diagnosis.
 """
 
         return (
-            original,
-            processed,
+            original_image,
+            processed_image,
             report,
             status
         )
 
     except Exception as error:
 
+        print("IMAGE ANALYSIS ERROR:", str(error))
+
         return (
             None,
             None,
-            {"error": str(error)},
-            f"### Image analysis could not be completed\n\n{error}"
+            {
+                "Analysis status": "Failed",
+                "Error": str(error)
+            },
+            (
+                "## Image analysis failed\n\n"
+                f"**Error:** {error}\n\n"
+                "Please check the input photograph, "
+                "image processing and model repository settings."
+            )
         )
 
 
-# ------------------------------------------------------------
-# GRADIO INTERFACE
-# ------------------------------------------------------------
+# ============================================================
+# 2. CLEAR FUNCTION
+# ============================================================
+
+def clear_results():
+
+    return (
+        None,
+        None,
+        {},
+        "Upload or capture an eye photograph to begin."
+    )
+
+
+# ============================================================
+# 3. GRADIO APPLICATION INTERFACE
+# ============================================================
 
 with gr.Blocks(
     title="AI Eye Image Analysis",
     theme=gr.themes.Soft()
 ) as demo:
+
+    # --------------------------------------------------------
+    # HEADER
+    # --------------------------------------------------------
 
     gr.Markdown(
         """
@@ -87,17 +154,23 @@ with gr.Blocks(
 
         ### Eye Photograph Processing and Morphology Research
 
-        Upload a photograph of your eyes or capture one
-        directly using your mobile camera.
+        Upload a photograph of your eyes or capture an image
+        directly using your device camera.
 
-        This application currently performs image
-        preprocessing and quality assessment.
+        This research application performs eye-region detection,
+        image preprocessing and image quality assessment.
         """
     )
 
+    # --------------------------------------------------------
+    # INPUT AND IMAGE OUTPUT
+    # --------------------------------------------------------
+
     with gr.Row():
 
-        with gr.Column():
+        with gr.Column(scale=1):
+
+            gr.Markdown("### Input Photograph")
 
             input_image = gr.Image(
                 label="Upload / Capture Eye Photograph",
@@ -106,36 +179,61 @@ with gr.Blocks(
                 height=350
             )
 
-            analyze_button = gr.Button(
-                "Analyze Eye Image",
-                variant="primary"
-            )
+            with gr.Row():
 
-            clear_button = gr.ClearButton(
-                components=[input_image]
-            )
+                analyze_button = gr.Button(
+                    "Analyze Eye Image",
+                    variant="primary"
+                )
 
-        with gr.Column():
+                clear_button = gr.Button(
+                    "Clear",
+                    variant="secondary"
+                )
+
+        with gr.Column(scale=1):
+
+            gr.Markdown("### Image Results")
 
             original_output = gr.Image(
                 label="Original Photograph",
-                interactive=False
+                interactive=False,
+                height=250
             )
 
             processed_output = gr.Image(
                 label="Preprocessed Eye Region",
-                interactive=False
+                interactive=False,
+                height=250
             )
 
-    gr.Markdown("## Image Quality and Processing Report")
+    # --------------------------------------------------------
+    # QUALITY REPORT
+    # --------------------------------------------------------
+
+    gr.Markdown("---")
+
+    gr.Markdown(
+        "## Image Quality and Processing Report"
+    )
 
     quality_output = gr.JSON(
         label="Analysis Report"
     )
 
+    # --------------------------------------------------------
+    # STATUS OUTPUT
+    # --------------------------------------------------------
+
+    gr.Markdown("## Analysis Status")
+
     status_output = gr.Markdown(
-        label="Analysis Status"
+        "Upload or capture an eye photograph to begin."
     )
+
+    # --------------------------------------------------------
+    # BUTTON EVENTS
+    # --------------------------------------------------------
 
     analyze_button.click(
         fn=analyze_image,
@@ -148,26 +246,47 @@ with gr.Blocks(
         ]
     )
 
+    clear_button.click(
+        fn=clear_results,
+        inputs=[],
+        outputs=[
+            input_image,
+            original_output,
+            processed_output,
+            quality_output,
+            status_output
+        ]
+    )
+
+    # --------------------------------------------------------
+    # RESEARCH DISCLAIMER
+    # --------------------------------------------------------
+
     gr.Markdown(
         """
         ---
 
-        **Research Disclaimer**
+        ### Research Disclaimer
 
-        Image quality and eye-region detection do not
-        establish the presence or severity of astigmatism.
+        This system is intended for eye-image preprocessing
+        and morphology research.
 
-        This application does not currently provide
-        clinical cylinder power, axis or diopter values.
-        Clinical validation is required before such
-        measurements can be reported.
+        Image quality, eye-region detection and morphology
+        features do not independently establish the presence
+        or severity of astigmatism.
+
+        This application does not currently provide clinically
+        validated cylinder power, axis or diopter values.
+
+        A clinically validated measurement system requires
+        appropriate reference measurements and validation.
         """
     )
 
 
-# ------------------------------------------------------------
-# LAUNCH APPLICATION
-# ------------------------------------------------------------
+# ============================================================
+# 4. APPLICATION LAUNCH
+# ============================================================
 
 if __name__ == "__main__":
 
