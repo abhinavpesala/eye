@@ -67,3 +67,34 @@ def download_model_checkpoint():
             "and HF_TOKEN if the repository is private. "
             f"Original error: {error}"
         ) from error
+def run_inference(image):
+
+    # Download or retrieve cached checkpoint.
+    checkpoint_path = download_model_checkpoint()
+
+    print("Checkpoint ready:", checkpoint_path)
+
+    result = preprocess_user_image(image)
+
+    if not result["eye_detected"]:
+        raise ValueError(result["crop_status"])
+
+    if result["quality"]["quality_flags"]:
+        raise ValueError(
+            "Image quality checks failed: "
+            + "; ".join(result["quality"]["quality_flags"])
+        )
+
+    result["checkpoint_path"] = checkpoint_path
+
+    # Actual model architecture and prediction
+    # must be connected after verifying checkpoint format.
+
+    result["clinical_diopter_estimate"] = None
+
+    result["prediction_status"] = (
+        "Checkpoint downloaded successfully. "
+        "Neural network inference is pending integration."
+    )
+
+    return result
