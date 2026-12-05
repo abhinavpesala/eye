@@ -1,0 +1,10 @@
+status,records
+ok,1375
+low_resolution,1246
+iris_too_small,1173
+ok_check_upper_lid,248
+side_view_size_mismatch,86
+two_eyes_not_found,40
+lost_after_rotation,21
+iris_outline_failed,10
+too_tilted,9

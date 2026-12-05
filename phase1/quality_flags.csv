@@ -1,0 +1,6 @@
+quality_flag,rows,percentage
+low_res_for_shape,1623,100.0
+no_pupil,573,35.3
+poor_iris_fit,534,32.9
+poor_pupil_fit,436,26.86
+heavily_covered,6,0.37

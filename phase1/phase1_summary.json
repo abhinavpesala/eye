@@ -1,0 +1,23 @@
+{
+  "feature_rows": 1623,
+  "report_rows": 4208,
+  "od_rows": 811,
+  "os_rows": 812,
+  "seg_images_found": 1623,
+  "cornea_images_found": 1623,
+  "both_image_branches_found": 1623,
+  "dino_embedding_shape": [
+    1623,
+    384
+  ],
+  "efficientnet_embedding_shape": [
+    1623,
+    1280
+  ],
+  "retrieval_rows": 8115,
+  "clinical_labels_available": false,
+  "huber_regressor_trained": false,
+  "patient_ids_available": false,
+  "camera_calibration_available": false,
+  "interpretation": "Phase 1 image/feature extraction and label-free retrieval only; no clinical astigmatism prediction."
+}
