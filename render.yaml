@@ -4,22 +4,15 @@ services:
     name: eye-morphology-app
     runtime: python
     plan: free
-
     buildCommand: pip install -r requirements.txt
-
     startCommand: python app.py
-
     healthCheckPath: /
-
     envVars:
       - key: PYTHON_VERSION
         value: 3.11.9
-
       - key: HF_REPO_ID
         value: Abhipesala/astigmatism-model
-
       - key: HF_MODEL_FILENAME
         value: phase2_teacher_student_weights.pt
-
       - key: HF_REVISION
         value: main
