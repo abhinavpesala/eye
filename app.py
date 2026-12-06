@@ -42,57 +42,53 @@ def analyze_image(user_image):
         # ----------------------------------------------------
         # STRUCTURED ANALYSIS REPORT
         # ----------------------------------------------------
+report = {
+    "Eye region detected": result["eye_detected"],
 
-        report = {
-            "Eye region detected": result["eye_detected"],
+    "Eye detection status": result["crop_status"],
 
-            "Eye detection status": result["crop_status"],
+    "Detected eye coordinates": result.get(
+        "eye_boxes", []
+    ),
 
-            "Detected eye coordinates": result.get(
-                "eye_boxes", []
-            ),
+    "Image quality": result["quality"],
 
-            "Image quality": result["quality"],
+    "Checkpoint downloaded": bool(
+        result.get("checkpoint_path")
+    ),
 
-            "Checkpoint downloaded": bool(
-                result.get("checkpoint_path")
-            ),
+    "Student feature shape": result.get(
+        "student_feature_shape"
+    ),
 
-            "Prediction status": result["prediction_status"],
+    "Geometry prediction": result.get(
+        "geometry_prediction"
+    ),
 
-            "Clinical diopter estimate": None
-        }
+    "Prediction status": result["prediction_status"],
+
+    "Clinical diopter estimate": None
+}
 
         # ----------------------------------------------------
         # PROCESSING STATUS
         # ----------------------------------------------------
-
-        status = """
-## Image processing completed
-
-Your photograph has passed the current image preprocessing
-and quality checks.
+status = f"""
+## Image analysis completed
 
 ### Processing information
 
 - Eye region detection: Completed
 - Image standardization: Completed
 - Image quality assessment: Completed
-- Hugging Face checkpoint download: Completed
+- Hugging Face checkpoint: Downloaded
+- Student model inference: Completed
+- Geometry regression: Completed
 
-### Model prediction
+### Geometry prediction
 
-The trained neural network inference is not yet connected.
-
-### Clinical result
-
-Clinical astigmatism measurement in cylinder power,
-axis or diopters is not currently available.
-
-**Note:** This application currently performs image
-preprocessing and morphology research, not a clinically
-validated astigmatism diagnosis.
-"""
+```json
+{result.get("geometry_prediction")}
 
         return (
             original_image,
