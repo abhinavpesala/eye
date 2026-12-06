@@ -16,7 +16,6 @@ from huggingface_hub import hf_hub_download
 
 from model import StudentModel
 
-
 # ============================================================
 # 1. CONFIGURATION
 # ============================================================
